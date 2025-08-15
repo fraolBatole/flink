@@ -44,10 +44,10 @@ public interface DataBuffer {
 
     /**
      * Copies data in this {@link DataBuffer} to the target {@link MemorySegment} in channel index
-     * order and returns {@link BufferWithChannel} which contains the copied data and the
+     * order and returns {@link BufferWithSubpartition} which contains the copied data and the
      * corresponding channel index.
      */
-    BufferWithChannel getNextBuffer(@Nullable MemorySegment transitBuffer);
+    BufferWithSubpartition getNextBuffer(@Nullable MemorySegment transitBuffer);
 
     /** Returns the total number of records written to this {@link DataBuffer}. */
     long numTotalRecords();

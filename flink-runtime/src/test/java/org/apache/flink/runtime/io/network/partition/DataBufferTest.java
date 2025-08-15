@@ -117,7 +117,7 @@ class DataBufferTest {
             --numDataBuffers;
 
             while (dataBuffer.hasRemaining()) {
-                BufferWithChannel buffer = copyIntoSegment(bufferSize, dataBuffer);
+                BufferWithSubpartition buffer = copyIntoSegment(bufferSize, dataBuffer);
                 if (buffer == null) {
                     break;
                 }
@@ -142,9 +142,9 @@ class DataBufferTest {
                 numSubpartitions, numBytesWritten, numBytesRead, dataWritten, buffersRead);
     }
 
-    private BufferWithChannel copyIntoSegment(int bufferSize, DataBuffer dataBuffer) {
+    private BufferWithSubpartition copyIntoSegment(int bufferSize, DataBuffer dataBuffer) {
         if (useHashBuffer) {
-            BufferWithChannel buffer = dataBuffer.getNextBuffer(null);
+            BufferWithSubpartition buffer = dataBuffer.getNextBuffer(null);
             if (buffer == null || !buffer.getBuffer().isBuffer()) {
                 return buffer;
             }
@@ -153,7 +153,7 @@ class DataBufferTest {
             int numBytes = buffer.getBuffer().readableBytes();
             segment.put(0, buffer.getBuffer().getNioBufferReadable(), numBytes);
             buffer.getBuffer().recycleBuffer();
-            return new BufferWithChannel(
+            return new BufferWithSubpartition(
                     new NetworkBuffer(segment, MemorySegment::free, DataType.DATA_BUFFER, numBytes),
                     buffer.getChannelIndex());
         } else {
@@ -163,7 +163,7 @@ class DataBufferTest {
     }
 
     private void addBufferRead(
-            BufferWithChannel buffer, Queue<Buffer>[] buffersRead, int[] numBytesRead) {
+            BufferWithSubpartition buffer, Queue<Buffer>[] buffersRead, int[] numBytesRead) {
         int channel = buffer.getChannelIndex();
         buffersRead[channel].add(buffer.getBuffer());
         numBytesRead[channel] += buffer.getBuffer().readableBytes();
@@ -254,7 +254,7 @@ class DataBufferTest {
     private void checkReadResult(
             DataBuffer dataBuffer, ByteBuffer expectedBuffer, int expectedChannel, int bufferSize) {
         MemorySegment segment = MemorySegmentFactory.allocateUnpooledSegment(bufferSize);
-        BufferWithChannel bufferWithChannel = dataBuffer.getNextBuffer(segment);
+        BufferWithSubpartition bufferWithChannel = dataBuffer.getNextBuffer(segment);
         assertThat(bufferWithChannel.getChannelIndex()).isEqualTo(expectedChannel);
         assertThat(bufferWithChannel.getBuffer().getNioBufferReadable()).isEqualTo(expectedBuffer);
     }

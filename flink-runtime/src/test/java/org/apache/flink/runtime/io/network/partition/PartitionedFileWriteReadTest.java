@@ -125,7 +125,7 @@ class PartitionedFileWriteReadTest {
         for (int region = 0; region < numRegions; ++region) {
             boolean isBroadcastRegion = random.nextBoolean();
             fileWriter.startNewRegion(isBroadcastRegion);
-            List<BufferWithChannel>[] bufferWithChannels = new List[numSubpartitions];
+            List<BufferWithSubpartition>[] bufferWithChannels = new List[numSubpartitions];
             for (int i = 0; i < numSubpartitions; i++) {
                 bufferWithChannels[i] = new ArrayList<>();
             }
@@ -136,13 +136,13 @@ class PartitionedFileWriteReadTest {
                     for (int subpartition = 0; subpartition < numSubpartitions; ++subpartition) {
                         buffersWritten[subpartition].add(buffer);
                         bufferWithChannels[subpartition].add(
-                                new BufferWithChannel(buffer, subpartition));
+                                new BufferWithSubpartition(buffer, subpartition));
                     }
                 } else {
                     int subpartition = random.nextInt(numSubpartitions);
                     buffersWritten[subpartition].add(buffer);
                     bufferWithChannels[subpartition].add(
-                            new BufferWithChannel(buffer, subpartition));
+                            new BufferWithSubpartition(buffer, subpartition));
                 }
             }
 
@@ -166,9 +166,9 @@ class PartitionedFileWriteReadTest {
         return fileWriter.finish();
     }
 
-    private static long getTotalBytes(List<BufferWithChannel> bufferWithChannels) {
+    private static long getTotalBytes(List<BufferWithSubpartition> bufferWithChannels) {
         long totalBytes = 0L;
-        for (BufferWithChannel bufferWithChannel : bufferWithChannels) {
+        for (BufferWithSubpartition bufferWithChannel : bufferWithChannels) {
             totalBytes +=
                     bufferWithChannel.getBuffer().readableBytes()
                             + BufferReaderWriterUtil.HEADER_LENGTH;
@@ -223,7 +223,7 @@ class PartitionedFileWriteReadTest {
                 if (random.nextBoolean()) {
                     Buffer buffer = createBuffer(random, bufferSize);
                     subpartitionBuffers[subpartition].add(buffer);
-                    fileWriter.writeBuffers(getBufferWithChannels(buffer, subpartition));
+                    fileWriter.writeBuffers(getBufferWithSubpartitions(buffer, subpartition));
                 }
             }
         }
@@ -280,15 +280,15 @@ class PartitionedFileWriteReadTest {
                             () -> {
                                 NetworkBuffer buffer1 = new NetworkBuffer(segment, (buf) -> {});
                                 partitionedFileWriter.writeBuffers(
-                                        getBufferWithChannels(buffer1, 1));
+                                        getBufferWithSubpartitions(buffer1, 1));
 
                                 NetworkBuffer buffer2 = new NetworkBuffer(segment, (buf) -> {});
                                 partitionedFileWriter.writeBuffers(
-                                        getBufferWithChannels(buffer2, 0));
+                                        getBufferWithSubpartitions(buffer2, 0));
 
                                 NetworkBuffer buffer3 = new NetworkBuffer(segment, (buf) -> {});
                                 partitionedFileWriter.writeBuffers(
-                                        getBufferWithChannels(buffer3, 1));
+                                        getBufferWithSubpartitions(buffer3, 1));
                             })
                     .isInstanceOf(IllegalStateException.class);
 
@@ -305,7 +305,7 @@ class PartitionedFileWriteReadTest {
         NetworkBuffer buffer = new NetworkBuffer(segment, (buf) -> {});
 
         assertThatThrownBy(
-                        () -> partitionedFileWriter.writeBuffers(getBufferWithChannels(buffer, 0)))
+                        () -> partitionedFileWriter.writeBuffers(getBufferWithSubpartitions(buffer, 0)))
                 .isInstanceOf(IllegalStateException.class);
     }
 
@@ -419,8 +419,8 @@ class PartitionedFileWriteReadTest {
         return FileChannel.open(path, StandardOpenOption.READ);
     }
 
-    private List<BufferWithChannel> getBufferWithChannels(Buffer buffer, int channelIndex) {
-        return Collections.singletonList(new BufferWithChannel(buffer, channelIndex));
+    private List<BufferWithSubpartition> getBufferWithSubpartitions(Buffer buffer, int channelIndex) {
+        return Collections.singletonList(new BufferWithSubpartition(buffer, channelIndex));
     }
 
     private PartitionedFile createEmptyPartitionedFile() throws IOException {

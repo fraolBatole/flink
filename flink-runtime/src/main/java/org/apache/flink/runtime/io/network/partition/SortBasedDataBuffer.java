@@ -56,7 +56,7 @@ public class SortBasedDataBuffer extends SortBuffer {
     }
 
     @Override
-    public BufferWithChannel getNextBuffer(MemorySegment transitBuffer) {
+    public BufferWithSubpartition getNextBuffer(MemorySegment transitBuffer) {
         checkState(isFinished, "Sort buffer is not ready to be read.");
         checkState(!isReleased, "Sort buffer is already released.");
 
@@ -113,6 +113,6 @@ public class SortBasedDataBuffer extends SortBuffer {
         numTotalBytesRead += numBytesCopied;
         Buffer buffer =
                 new NetworkBuffer(transitBuffer, (buf) -> {}, bufferDataType, numBytesCopied);
-        return new BufferWithChannel(buffer, channelIndex);
+        return new BufferWithSubpartition(buffer, channelIndex);
     }
 }

@@ -207,11 +207,11 @@ public class HashBasedDataBuffer implements DataBuffer {
     }
 
     @Override
-    public BufferWithChannel getNextBuffer(MemorySegment transitBuffer) {
+    public BufferWithSubpartition getNextBuffer(MemorySegment transitBuffer) {
         checkState(isFinished, "Sort buffer is not ready to be read.");
         checkState(!isReleased, "Sort buffer is already released.");
 
-        BufferWithChannel buffer = null;
+        BufferWithSubpartition buffer = null;
         if (!hasRemaining() || readOrderIndex >= subpartitionReadOrder.length) {
             return null;
         }
@@ -220,7 +220,7 @@ public class HashBasedDataBuffer implements DataBuffer {
         while (buffer == null) {
             BufferConsumer consumer = buffers[targetChannel].poll();
             if (consumer != null) {
-                buffer = new BufferWithChannel(consumer.build(), targetChannel);
+                buffer = new BufferWithSubpartition(consumer.build(), targetChannel);
                 numBuffersOccupied -= buffer.getBuffer().isBuffer() ? 1 : 0;
                 numTotalBytesRead += buffer.getBuffer().readableBytes();
                 consumer.close();

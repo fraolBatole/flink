@@ -24,7 +24,7 @@ import org.apache.flink.runtime.io.network.buffer.BufferBuilder;
 import org.apache.flink.runtime.io.network.buffer.BufferConsumer;
 import org.apache.flink.runtime.io.network.buffer.BufferRecycler;
 import org.apache.flink.runtime.io.network.buffer.NetworkBuffer;
-import org.apache.flink.runtime.io.network.partition.BufferWithChannel;
+import org.apache.flink.runtime.io.network.partition.BufferWithSubpartition;
 import org.apache.flink.runtime.io.network.partition.DataBuffer;
 import org.apache.flink.runtime.io.network.partition.hybrid.tiered.common.TieredStorageSubpartitionId;
 
@@ -198,7 +198,7 @@ public class SortBufferAccumulator implements BufferAccumulator {
 
         do {
             MemorySegment freeSegment = getFreeSegment();
-            BufferWithChannel bufferWithChannel = currentDataBuffer.getNextBuffer(freeSegment);
+            BufferWithSubpartition bufferWithChannel = currentDataBuffer.getNextBuffer(freeSegment);
             if (bufferWithChannel == null) {
                 break;
             }
@@ -225,7 +225,7 @@ public class SortBufferAccumulator implements BufferAccumulator {
             writeBuffer.put(0, record, toCopy);
 
             flushBuffer(
-                    new BufferWithChannel(
+                    new BufferWithSubpartition(
                             new NetworkBuffer(
                                     writeBuffer, checkNotNull(bufferRecycler), dataType, toCopy),
                             subpartitionId));
@@ -242,7 +242,7 @@ public class SortBufferAccumulator implements BufferAccumulator {
         return freeSegment;
     }
 
-    private void flushBuffer(BufferWithChannel bufferWithChannel) {
+    private void flushBuffer(BufferWithSubpartition bufferWithChannel) {
         checkNotNull(accumulatedBufferFlusher)
                 .accept(
                         new TieredStorageSubpartitionId(bufferWithChannel.getChannelIndex()),
